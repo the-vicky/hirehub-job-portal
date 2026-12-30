@@ -1,50 +1,92 @@
-# HireHub — MERN Job Portal
+# HireHub — Full-Stack Job Portal
 
-A responsive full-stack job portal starter with separate employer and candidate experiences.
+HireHub connects job seekers with employers through a responsive job portal. Candidates can discover jobs, manage their profiles and apply with a PDF resume. Employers can publish jobs and review applications.
 
-## Stack
-- React + Vite + React Router
-- Node.js + Express
-- MongoDB + Mongoose
-- JWT authentication + bcrypt password hashing
-- Multer resume uploads (PDF only)
-- Nodemailer email notifications (SMTP configurable)
+## Features
+- Candidate and employer registration/login with JWT authentication and bcrypt password hashing
+- Job listings with text search, location and employment-type filters
+- Employer-owned job creation, editing and deletion
+- Candidate profile management
+- PDF resume upload (5 MB limit)
+- Application tracking and employer status updates
+- Configurable email notifications
+- Paginated job listings
 
-## Run locally
+## Tech stack
+- Frontend: React 18, Vite, React Router, Lucide
+- Backend: Node.js, Express 4, Mongoose
+- Database: MongoDB
+- Authentication: JWT and bcryptjs
+- Uploads: Multer
+- Email: Nodemailer
 
-### 1. Requirements
-Node.js 20+, npm, and MongoDB (local or Atlas).
+## Requirements
+- Node.js 20 or newer
+- npm
+- MongoDB Community Server or MongoDB Atlas
 
-### 2. Backend
+## Local setup
+
+### 1. Backend
 ```bash
 cd server
-cp .env.example .env
 npm install
+```
+Copy `.env.example` to `.env`, then set your local values:
+```bash
+# Windows PowerShell
+Copy-Item .env.example .env
+# macOS/Linux
+cp .env.example .env
+```
+Start the API:
+```bash
 npm run dev
 ```
-Set `MONGODB_URI`, `JWT_SECRET`, and SMTP values in `server/.env`.
+The API defaults to `http://localhost:5000`. Health check: `GET /api/health`.
 
-### 3. Frontend
-In another terminal:
+### 2. Frontend
+Open another terminal:
 ```bash
 cd client
 npm install
 npm run dev
 ```
-Open the Vite URL (normally http://localhost:5173).
+Open the Vite URL printed in the terminal (normally `http://localhost:5173`).
 
-## Included API
-- `POST /api/auth/register` and `/api/auth/login`
-- `GET /api/auth/me`
-- `GET /api/jobs` (search, location, type, page)
-- `GET /api/jobs/:id`
-- `POST /api/jobs` (employer)
-- `PATCH /api/jobs/:id` and `DELETE /api/jobs/:id` (owner employer)
-- `POST /api/applications/:jobId` (candidate; PDF resume upload)
-- `GET /api/applications/mine` (candidate)
-- `GET /api/applications/employer` (employer's job applications)
-- `PATCH /api/applications/:id/status` (employer)
-- `PATCH /api/users/profile` (candidate profile)
+## API overview
+| Method | Endpoint | Access |
+|---|---|---|
+| POST | `/api/auth/register` | Public |
+| POST | `/api/auth/login` | Public |
+| GET | `/api/auth/me` | Signed in |
+| GET | `/api/jobs?q=&location=&type=&page=` | Public |
+| GET | `/api/jobs/:id` | Public |
+| POST | `/api/jobs` | Employer |
+| PATCH | `/api/jobs/:id` | Owning employer |
+| DELETE | `/api/jobs/:id` | Owning employer |
+| POST | `/api/applications/:jobId` | Candidate |
+| GET | `/api/applications/mine` | Candidate |
+| GET | `/api/applications/employer` | Employer |
+| PATCH | `/api/applications/:id/status` | Employer |
 
-## Production checklist
-Use HTTPS, a strong JWT secret, managed object storage for resumes, rate limiting, CSRF strategy if using cookies, email provider credentials, malware scanning for uploads, database backups, and a production frontend origin in CORS. The local upload directory is for development only. Never commit `.env` or uploaded resumes.
+Authenticated endpoints expect a bearer token in the `Authorization` header.
+
+## Environment variables
+See [server/.env.example](server/.env.example). Never commit real credentials or a populated `.env` file.
+
+## Development notes
+- Resume uploads are stored locally in `server/uploads` for development. Use private object storage and malware scanning before production.
+- Configure SMTP values to enable email notifications.
+- Use a strong, unique JWT secret and restrict CORS to your frontend origin.
+- Run the frontend production build with `cd client && npm run build`.
+- Automated tests and full browser-level verification should be added before deployment.
+
+## Repository structure
+```text
+client/   React + Vite application
+server/   Express API, models, middleware and routes
+```
+
+## License
+No license has been added yet. Contact the repository owner before reusing this project.
